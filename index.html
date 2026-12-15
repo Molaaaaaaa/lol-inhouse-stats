@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <!-- 심층 방어(CSP): 외부 스크립트/프레임/폼 전송 차단, 이미지는 Data Dragon만 허용.
      인라인 스크립트·스타일을 쓰므로 'unsafe-inline'은 필요(단일 파일 구조). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://ddragon.leagueoflegends.com data:; style-src 'unsafe-inline'; script-src 'sha256-JIX/f3F+1YZNWx9y/NQsq5Bij4apnh/VEqw/psdYaGI='; connect-src 'self'; base-uri 'none'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://ddragon.leagueoflegends.com data:; style-src 'unsafe-inline'; script-src 'sha256-ffVy7PNvO8V3On/RZjU3hZhwyLMqDDowTxsfGc+QuQc='; connect-src 'self'; base-uri 'none'; form-action 'none'" />
 <!-- ⚠️ 이 사이트는 지금 GitHub Pages 에 있고, Pages 는 `_headers` 를 무시한다
      (실측: /_headers 가 404, 응답에 보안 헤더 0개). 그래서 헤더로만 걸 수 있는
      X-Frame-Options·frame-ancestors·nosniff 는 **라이브에서 적용되지 않는다.**
@@ -811,6 +811,8 @@
 <footer id="foot"></footer>
 
 <script>
+// 아이콘이 안 뜨면 숨긴다. 인라인 onerror 는 CSP(script-src 해시)가 막아서, error 는 버블링이 없으니 캡처 단계에서 한 번만 듣는다.
+document.addEventListener('error', e => { const t = e.target; if (t.tagName === 'IMG' && t.dataset.fb) t.style[t.dataset.fb === 'hidden' ? 'visibility' : 'display'] = t.dataset.fb === 'hidden' ? 'hidden' : 'none'; }, true);
 const $ = s => document.querySelector(s);
 let DATA = null;
 const pct = x => (x==null?0:x*100).toFixed(0)+'%';
@@ -833,7 +835,7 @@ function champImg(name){
   // ddragon 챔프 id는 영숫자만 — 그 외는 이미지 생략(URL 주입 방지)
   if(!name || !DATA?.patch || !/^[A-Za-z0-9]+$/.test(name)) return '';
   const url = `https://ddragon.leagueoflegends.com/cdn/${DATA.patch}/img/champion/${name}.png`;
-  return `<img class="champ" src="${url}" loading="lazy" decoding="async" onerror="this.style.display='none'" alt="">`;
+  return `<img class="champ" src="${url}" loading="lazy" decoding="async" data-fb="none" alt="">`;
 }
 // n(판수)을 주면 문턱 미만은 색으로 단정하지 않는다.
 // ⚠️ 1판 0% 를 빨강 ▼ 로 칠하면 "이 사람은 짧은 판에 약하다"로 읽힌다 — 한 판인데.
@@ -2359,7 +2361,7 @@ function goldPlot(tl,lane){
 
 function itemImg(id){
   if(!id||!DATA.patch||!/^\d+$/.test(String(id))) return '<span class="itemslot"></span>';
-  return `<img class="itemslot" src="https://ddragon.leagueoflegends.com/cdn/${DATA.patch}/img/item/${id}.png" loading="lazy" onerror="this.style.visibility='hidden'" alt="">`;
+  return `<img class="itemslot" src="https://ddragon.leagueoflegends.com/cdn/${DATA.patch}/img/item/${id}.png" loading="lazy" data-fb="hidden" alt="">`;
 }
 const OBJ_ICON={towers:'🏰',dragons:'🐉',barons:'👑',heralds:'🦅',grubs:'🐛'};
 function dmgBars(d){
